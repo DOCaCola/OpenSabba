@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(OpenSabba VERSION 1.0.0 LANGUAGES CXX)
+project(OpenSabba VERSION 1.0.1 LANGUAGES CXX)
 
 add_library(opensabba_protocol src/pstream.cpp)
 target_include_directories(opensabba_protocol PUBLIC include)
@@ -591,10 +591,11 @@ install(DIRECTORY docs DESTINATION share/doc/opensabba)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # Debian policy expects compressed manual pages with reproducible headers.
   find_program(GZIP_EXECUTABLE gzip REQUIRED)
+  configure_file(man/opensabba.1.in man/opensabba.1 @ONLY NEWLINE_STYLE UNIX)
   add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/opensabba.1.gz"
-    COMMAND "${GZIP_EXECUTABLE}" -9 -n -c "${CMAKE_CURRENT_SOURCE_DIR}/man/opensabba.1"
+    COMMAND "${GZIP_EXECUTABLE}" -9 -n -c "${CMAKE_CURRENT_BINARY_DIR}/man/opensabba.1"
       > "${CMAKE_CURRENT_BINARY_DIR}/opensabba.1.gz"
-    DEPENDS man/opensabba.1 VERBATIM)
+    DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/man/opensabba.1" VERBATIM)
   add_custom_target(opensabba-man ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/opensabba.1.gz")
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/opensabba.1.gz" DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
   configure_file(packaging/initramfs/opensabba-hook.in

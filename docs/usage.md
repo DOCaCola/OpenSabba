@@ -68,8 +68,8 @@ Download the package for your architecture from
 it with apt so dependencies are resolved:
 
 ```sh
-sudo apt install ./opensabba_1.0.0_arm64.deb   # Raspberry Pi and other arm64
-sudo apt install ./opensabba_1.0.0_amd64.deb   # x86-64
+sudo apt install ./opensabba_1.0.1_arm64.deb   # Raspberry Pi and other arm64
+sudo apt install ./opensabba_1.0.1_amd64.deb   # x86-64
 ```
 
 The package installs `/usr/bin/opensabba`, the systemd units, the initramfs hook

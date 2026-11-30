@@ -1,4 +1,4 @@
-.TH OPENSABBA 1 "2026-11-30" "OpenSabba 1.0.0" "User Commands"
+.TH OPENSABBA 1 "2026-11-30" "OpenSabba @PROJECT_VERSION@" "User Commands"
 .\" Keep option and state names intact.
 .nh
 .ad l

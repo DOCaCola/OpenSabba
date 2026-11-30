@@ -12,7 +12,7 @@ Snapshots require the separate [synosnap fork](https://github.com/DOCaCola/abb-l
 2. Install the package from [GitHub Releases](https://github.com/DOCaCola/OpenSabba/releases):
 
    ```sh
-   sudo apt install ./opensabba_1.0.0_arm64.deb    # or _amd64.deb on x86-64
+   sudo apt install ./opensabba_1.0.1_arm64.deb    # or _amd64.deb on x86-64
    ```
 
 3. Register the device with the NAS and start the service:
@@ -28,7 +28,7 @@ Snapshots require the separate [synosnap fork](https://github.com/DOCaCola/abb-l
 ## Documentation
 
 - [Usage guide](docs/usage.md): installation, connecting, backups and restores, proxies, logout, diagnostics, service management, exit codes and troubleshooting.
-- Manual page: `man opensabba` after installation; in a source checkout, `man ./man/opensabba.1`.
+- Manual page: `man opensabba` after installation; in a source checkout, `man -l man/opensabba.1.in`.
 - [Raspberry Pi notes](docs/raspberry-pi.md), [command-line reference](docs/cli-parity.md), [authentication](docs/authentication.md), [proxy](docs/proxy.md).
 - Design notes on snapshots, change tracking, transfers and recovery are in the `docs` directory.
 
@@ -61,7 +61,7 @@ No toolchain binaries are included.
 Download Debian 12 packages for arm64 (including 64-bit Raspberry Pi OS) or amd64 from [GitHub Releases](https://github.com/DOCaCola/OpenSabba/releases). Install the package for your architecture with:
 
 ```sh
-sudo apt install ./opensabba_1.0.0_arm64.deb
+sudo apt install ./opensabba_1.0.1_arm64.deb
 ```
 
 Use the `amd64` package on x86-64. The separate synosnap driver is still required for snapshots. Release archives also include the binary, manual page, documentation, licenses and service/initramfs integration files. Packages declare shared-library dependencies plus util-linux and kmod; Optional LVM and initramfs integration use the suggested packages lvm2 and initramfs-tools. The Debian package enables the service and starts it once a confirmed session exists, stops it across upgrades, refreshes the initramfs through the initramfs-tools trigger, and removes its state on purge. Follow the [usage guide](docs/usage.md) after installing the driver.

@@ -1,10 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.1]
 
 - Manual page `opensabba(1)`, installed by the Debian package and release archives.
 - Rewritten usage guide covering driver installation, connecting, backups and restores, proxies, logout, diagnostics, service management, exit codes and troubleshooting. Authentication and proxy notes now list only options the installed command accepts.
 - `--help` lists `service check` and points to the manual page.
+- Documentation links to the [synosnap driver fork](https://github.com/DOCaCola/abb-linux-agent) whose `master` branch contains the read-ordering and arm64 fixes.
 
 ## [1.0.0]
 
