@@ -1,0 +1,397 @@
+.TH OPENSABBA 1 "2026-11-30" "OpenSabba 1.0.0" "User Commands"
+.\" Keep option and state names intact.
+.nh
+.ad l
+.SH NAME
+opensabba \- command-line client and backup agent for Synology Active Backup for Business
+.SH SYNOPSIS
+.B opensabba
+.BR \-c | \-\-connect
+.RB [ \-a
+.IR host ]
+.RB [ \-u
+.IR user ]
+.RB [ \-p
+.IR password ]
+.RB [ \-o
+.IR otp ]
+.RI [ proxy-options ]
+.RB [ \-q ]
+.br
+.B opensabba
+.BR \-r | \-\-reload
+.RB [ \-a
+.IR host ]
+.RB [ \-u
+.IR user ]
+.RI [ proxy-options ]
+.RB [ \-q ]
+.br
+.B opensabba
+.BR \-s | \-\-status
+.RB [ \-\-skip\-portal ]
+.RB [ \-q ]
+.br
+.B opensabba
+.BR \-l | \-\-logout
+.RB [ \-u
+.IR admin ]
+.RB [ \-p
+.IR password ]
+.RB [ \-o
+.IR otp ]
+.RB [ \-q ]
+.br
+.B opensabba
+.BR \-e | \-\-export\-log
+.RB [ \-f
+.IR file ]
+.RB [ \-q ]
+.br
+.B opensabba
+.BR \-v | \-\-version
+.br
+.B opensabba
+.BR \-h | \-\-help
+.br
+.B opensabba service
+.BR start | run | check
+.SH DESCRIPTION
+.B opensabba
+connects a Linux computer to Active Backup for Business on a Synology NAS
+and runs the backup agent for it.
+Backup tasks, schedules, retention and restores are configured on the NAS.
+The agent registers the device, waits for NAS requests, creates snapshots
+with the separately installed
+.B synosnap
+kernel driver and uploads full or incremental images of the selected disks
+and volumes.
+It also restores files and folders that are pushed from the NAS.
+.PP
+The command-line flags follow those of the official Linux agent.
+One executable provides both the command-line interface and the background
+service.
+.PP
+All commands work on the saved connection of the effective user, stored in
+.IB $XDG_CONFIG_HOME /opensabba
+(normally
+.IR ~/.config/opensabba ).
+The packaged system service runs as root with
+.BR XDG_CONFIG_HOME=/var/lib ,
+so its state is in
+.IR /var/lib/opensabba .
+To manage the system service, run commands as
+.PP
+.RS
+.nf
+sudo env XDG_CONFIG_HOME=/var/lib opensabba \fIcommand\fR
+.fi
+.RE
+.PP
+Run without arguments,
+.B opensabba
+prints a short usage summary and exits with status 1.
+.SH COMMANDS
+Exactly one command must be given.
+.TP
+.BR \-c ", " \-\-connect
+Sign in to the NAS and register this device.
+Missing values for the server address, user name and password are prompted
+for; the password is read without echo.
+If two-step verification is enabled, the first attempt is sent without a code
+and an
+.B OTP retry
+prompt follows; pressing Enter at that prompt cancels.
+If the NAS certificate is not trusted by the system, its subject, issuer and
+SHA\-256 fingerprint are shown and you are asked to accept it; an accepted
+certificate is pinned for later connections.
+The NAS then returns the registration template chosen by the administrator,
+which is shown for confirmation
+.RB ( "Confirm authentication? [y/n]" ,
+default yes); answering no cancels the registration.
+The NAS port is 5510.
+The service must be stopped while
+.B \-\-connect
+runs.
+.TP
+.BR \-r ", " \-\-reload
+Change the server address or proxy settings of the existing connection and
+reconnect.
+The account, device identity and token are kept, and the NAS must be the same
+one as before; a different NAS is rejected.
+If the service is running, it applies the change and reconnects its workers
+without restarting.
+The user name, if given, must match the saved one.
+.TP
+.BR \-s ", " \-\-status
+Show the server address, user name, last and next backup time, the current
+service state (idle, backing up with progress, restoring, or error with its
+reason) and the link to the recovery portal.
+The status comes from the running service.
+.TP
+.BR \-l ", " \-\-logout
+Disconnect this device from the NAS.
+After confirmation, a NAS administrator account must authorize the logout.
+The service is stopped, jobs owned by this device are finished or cancelled,
+snapshots are released and the NAS is told to unlink the device.
+The saved token is then removed locally.
+The device identity is kept, and backups already on the NAS are not deleted.
+.TP
+.BR \-e ", " \-\-export\-log
+Write a diagnostic ZIP archive for support.
+It contains service journals, recent activity and system information, but no
+tokens, passwords, OTP codes or proxy secrets.
+No NAS connection is needed.
+Without
+.BR \-f ,
+the archive is written to the current directory as
+.IR abb_debuglog_YYYYMMDD_HHMMSS.zip .
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print a short option summary and exit.
+.TP
+.B service start
+Start the background agent as a daemon.
+It writes its process ID to
+.I /run/opensabba.pid
+and is what the systemd unit runs.
+.TP
+.B service run
+Run the agent in the foreground until it receives SIGINT, SIGTERM, SIGQUIT or
+SIGHUP.
+.TP
+.B service check
+Check that a confirmed connection exists and print the agent's readiness as
+JSON:
+.B ready
+(the snapshot driver is available),
+.B resume\-required
+(the driver is not loaded) or
+.B capture\-recovery\-required
+(an interrupted capture is recovered when the service starts).
+It fails if there is no confirmed connection or the service is already running.
+The systemd unit runs this before starting the service.
+.SH OPTIONS
+.TP
+.BR \-a ", " \-\-address " \fIhost\fR"
+NAS host name or IP address.
+.TP
+.BR \-u ", " \-\-username " \fIuser\fR"
+DSM account.
+For
+.BR \-\-logout ,
+an account in the NAS administrators group.
+.TP
+.BR \-p ", " \-\-password " \fIpassword\fR"
+Password of the account.
+A value on the command line is visible to other local users while the command
+runs; prefer the prompt for interactive use.
+.TP
+.BR \-o ", " \-\-otp " \fIcode\fR"
+Two-step verification code.
+.TP
+.BR \-f ", " \-\-output\-file " \fIfile\fR"
+Output path for
+.BR \-\-export\-log .
+.TP
+.BR \-q ", " \-\-quiet
+Suppress normal output and all prompts; errors are still printed.
+Quiet
+.B \-\-connect
+requires
+.BR \-a ", " \-u " and " \-p ,
+accepts the registration template and accepts an untrusted certificate on
+first connection.
+Quiet
+.B \-\-logout
+requires
+.BR \-u " and " \-p .
+.TP
+.B \-\-skip\-portal
+With
+.BR \-\-status ,
+do not look up the recovery portal link.
+.TP
+.BI \-\-proxy\-address " host"
+Connect through this HTTP proxy (CONNECT method).
+Requires
+.BR \-\-proxy\-port .
+For
+.BR \-\-reload ,
+an empty value removes the proxy.
+.TP
+.BI \-\-proxy\-port " port"
+Proxy port.
+.TP
+.BI \-\-proxy\-username " user"
+User name for Basic proxy authentication.
+Without
+.BR \-\-proxy\-password ,
+the proxy password is prompted for.
+For
+.BR \-\-reload ,
+an empty value removes the saved proxy credentials.
+.TP
+.BI \-\-proxy\-password " password"
+Password for proxy authentication.
+It is saved in the private session file so that the service can reconnect
+unattended.
+.PP
+Long options also accept the
+.BI \-\- option = value
+form.
+Short options can be combined, for example
+.BR "\-cq \-a nas.example" .
+.SH EXIT STATUS
+.TP
+.B 0
+Success, or the user declined a confirmation.
+.TP
+.B 1
+Invalid command line, missing required values, or another error.
+.TP
+.B 2
+The running service could not be reached
+.RB ( "Cannot access synology-backupd"
+from
+.BR \-\-status ).
+.TP
+.B 3
+Connect or logout failed: the NAS rejected the sign-in or authorization, or
+could not be reached.
+.TP
+.B 4
+Reload failed, or the NAS identity differs from the saved one.
+.TP
+.B 5
+No connection is saved
+.RB ( "No connection found" ).
+.TP
+.B 7
+A prompt could not be read from the terminal.
+.TP
+.B 8
+The state directory is not owned by, or not private to, the current user.
+.TP
+.B 9
+A saved state file could not be read.
+.TP
+.B 11
+The user name given to
+.B \-\-reload
+differs from the saved connection.
+.TP
+.B 12
+The NAS certificate changed and was not accepted.
+.TP
+.B 13
+The NAS certificate is not trusted and was not accepted.
+.PP
+.B service
+commands exit with 0 on success and 1 on failure.
+.SH FILES
+.TP
+.I /var/lib/opensabba/
+State of the system service: connection, device identity, job journals and
+caches.
+Mode 0700, owned by root.
+Deleted when the package is purged.
+.TP
+.I ~/.config/opensabba/
+State used when
+.B opensabba
+runs as an ordinary user or without
+.BR XDG_CONFIG_HOME .
+.TP
+.I session.pstream
+Saved connection, token and proxy settings (mode 0600, inside the state
+directory).
+.TP
+.I identity.pstream
+Device UUID; kept across logout so the NAS recognizes the device again.
+.TP
+.I /run/opensabba.pid
+Process ID of the daemon started by
+.BR "service start" .
+.TP
+.I /etc/synosnap/
+Change-tracking reload records used by the driver at boot.
+.TP
+.I /usr/lib/systemd/system/opensabba.service
+Agent unit.
+It requires
+.IR opensabba-driver.service ,
+which loads the
+.B synosnap
+module.
+.TP
+.I /usr/share/initramfs-tools/
+Hook and premount script that restore root change tracking during boot.
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Base directory for the state directory; must be absolute.
+The system service uses
+.IR /var/lib .
+.SH EXAMPLES
+Register the system service with a NAS and start it:
+.PP
+.RS
+.nf
+sudo env XDG_CONFIG_HOME=/var/lib opensabba \-\-connect \-a nas.example \-u backupuser
+sudo systemctl start opensabba
+sudo env XDG_CONFIG_HOME=/var/lib opensabba \-\-status
+.fi
+.RE
+.PP
+Connect through an authenticating proxy:
+.PP
+.RS
+.nf
+sudo env XDG_CONFIG_HOME=/var/lib opensabba \-c \-a nas.example \-u backupuser \e
+    \-\-proxy\-address proxy.example \-\-proxy\-port 3128 \-\-proxy\-username alice
+.fi
+.RE
+.PP
+Move the existing connection to a new NAS address:
+.PP
+.RS
+.nf
+sudo env XDG_CONFIG_HOME=/var/lib opensabba \-\-reload \-a nas.new.example
+.fi
+.RE
+.PP
+Collect diagnostics:
+.PP
+.RS
+.nf
+sudo env XDG_CONFIG_HOME=/var/lib opensabba \-e \-f /tmp/opensabba\-diag.zip
+.fi
+.RE
+.SH NOTES
+Snapshots need the
+.B synosnap
+kernel module from https://github.com/DOCaCola/abb-linux-agent, built for the
+running kernel.
+Without it, the NAS reports that the device's driver is not ready.
+Machine backup needs root.
+.PP
+Backups are started by the NAS schedule or from the Active Backup for Business
+console; there is no local command to start, cancel or restore a backup.
+Use the recovery media from Synology for bare-metal restores.
+.PP
+OpenSabba does not update itself; update requests from the NAS are ignored.
+.SH SEE ALSO
+.BR systemctl (1),
+.BR journalctl (1),
+.BR dkms (8)
+.PP
+The full guide is in
+.IR /usr/share/doc/opensabba/docs/usage.md .
+.SH AUTHORS
+OpenSabba contributors.
+OpenSabba is not affiliated with or endorsed by Synology.
+Synology and Active Backup for Business are trademarks of Synology Inc.

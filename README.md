@@ -6,6 +6,32 @@ Implemented features include authentication/registration, background service ope
 
 Snapshots require the separate [synosnap fork](https://github.com/DOCaCola/abb-linux-agent), built for the running kernel. Its `master` branch contains the [read-ordering fix](docs/snapshot-read-ordering.md). Driver source/modules are not included.
 
+## Quick start
+
+1. Build and install the snapshot driver with DKMS ([instructions](docs/usage.md#1-install-the-snapshot-driver)).
+2. Install the package from [GitHub Releases](https://github.com/DOCaCola/OpenSabba/releases):
+
+   ```sh
+   sudo apt install ./opensabba_1.0.0_arm64.deb    # or _amd64.deb on x86-64
+   ```
+
+3. Register the device with the NAS and start the service:
+
+   ```sh
+   sudo env XDG_CONFIG_HOME=/var/lib opensabba --connect --address nas.example --username backupuser
+   sudo systemctl start opensabba
+   sudo env XDG_CONFIG_HOME=/var/lib opensabba --status
+   ```
+
+4. Configure the backup task, schedule and retention in Active Backup for Business on the NAS. Backups and restores are started there.
+
+## Documentation
+
+- [Usage guide](docs/usage.md): installation, connecting, backups and restores, proxies, logout, diagnostics, service management, exit codes and troubleshooting.
+- Manual page: `man opensabba` after installation; in a source checkout, `man ./man/opensabba.1`.
+- [Raspberry Pi notes](docs/raspberry-pi.md), [command-line reference](docs/cli-parity.md), [authentication](docs/authentication.md), [proxy](docs/proxy.md).
+- Design notes on snapshots, change tracking, transfers and recovery are in the `docs` directory.
+
 ## Build and test
 
 Dependencies: C++20, CMake 3.20+, OpenSSL 3, LZ4 and Python 3.11+ for tests.
@@ -28,7 +54,7 @@ cmake -S . -B build-arm64 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/linux-arm64-zi
 cmake --build build-arm64 -j2
 ```
 
-No toolchain binaries are included. See [Raspberry Pi notes](docs/raspberry-pi.md), [usage](docs/usage.md) and [CLI reference](docs/cli-parity.md).
+No toolchain binaries are included.
 
 ## Releases
 
@@ -38,7 +64,7 @@ Download Debian 12 packages for arm64 (including 64-bit Raspberry Pi OS) or amd6
 sudo apt install ./opensabba_1.0.0_arm64.deb
 ```
 
-Use the `amd64` package on x86-64. The separate synosnap driver is still required for snapshots. Release archives also include the binary, documentation, licenses and service/initramfs integration files. Packages declare shared-library dependencies plus util-linux and kmod; Optional LVM and initramfs integration use the suggested packages lvm2 and initramfs-tools. The Debian package enables the service and starts it once a confirmed session exists, stops it across upgrades, refreshes the initramfs through the initramfs-tools trigger, and removes its state on purge. Follow the [usage instructions](docs/usage.md) after installing the driver.
+Use the `amd64` package on x86-64. The separate synosnap driver is still required for snapshots. Release archives also include the binary, manual page, documentation, licenses and service/initramfs integration files. Packages declare shared-library dependencies plus util-linux and kmod; Optional LVM and initramfs integration use the suggested packages lvm2 and initramfs-tools. The Debian package enables the service and starts it once a confirmed session exists, stops it across upgrades, refreshes the initramfs through the initramfs-tools trigger, and removes its state on purge. Follow the [usage guide](docs/usage.md) after installing the driver.
 
 See [release preparation](docs/releasing.md) for dry-run validation and the tag publishing process.
 

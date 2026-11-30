@@ -1,6 +1,6 @@
 # Command-line reference
 
-Run `opensabba --help` for all installed options and short forms.
+Run `opensabba --help` for a summary of options and short forms, and `man opensabba` for the full reference. The [usage guide](usage.md) covers installation and day-to-day use.
 
 | Operation | Interface |
 | --- | --- |
@@ -13,7 +13,7 @@ Run `opensabba --help` for all installed options and short forms.
 | Foreground/detached agent | `service run`, `service start` |
 | Startup preflight | `service check` |
 
-Quiet mode suppresses ordinary text/prompts; errors remain on stderr. Quiet connect/logout require credentials. Descriptors avoid passwords in process arguments. Proxy options include endpoint, credentials and explicit NTLM settings. See [authentication](authentication.md) and [proxy](proxy.md).
+Quiet mode suppresses ordinary text/prompts; errors remain on stderr. Quiet connect/logout require credentials on the command line. Proxy options set the endpoint and Basic credentials. See [authentication](authentication.md) and [proxy](proxy.md).
 
 Normal jobs derive sources/cache/incremental policy from NAS tasks. Fixture mutation/inspection commands live only in optional `opensabba-lab`, built with testing and never installed.
 

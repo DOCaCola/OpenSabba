@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- Manual page `opensabba(1)`, installed by the Debian package and release archives.
+- Rewritten usage guide covering driver installation, connecting, backups and restores, proxies, logout, diagnostics, service management, exit codes and troubleshooting. Authentication and proxy notes now list only options the installed command accepts.
+- `--help` lists `service check` and points to the manual page.
+
 ## [1.0.0]
 
 - Experimental command-line client and background service for Synology Active Backup for Business, targeting Debian 12 and 64-bit Raspberry Pi OS (Debian 12) on arm64, with amd64 as a secondary target.

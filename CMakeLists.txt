@@ -589,6 +589,14 @@ install(FILES README.md LICENSE DESTINATION share/doc/opensabba)
 install(DIRECTORY LICENSES DESTINATION share/doc/opensabba)
 install(DIRECTORY docs DESTINATION share/doc/opensabba)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  # Debian policy expects compressed manual pages with reproducible headers.
+  find_program(GZIP_EXECUTABLE gzip REQUIRED)
+  add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/opensabba.1.gz"
+    COMMAND "${GZIP_EXECUTABLE}" -9 -n -c "${CMAKE_CURRENT_SOURCE_DIR}/man/opensabba.1"
+      > "${CMAKE_CURRENT_BINARY_DIR}/opensabba.1.gz"
+    DEPENDS man/opensabba.1 VERBATIM)
+  add_custom_target(opensabba-man ALL DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/opensabba.1.gz")
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/opensabba.1.gz" DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
   configure_file(packaging/initramfs/opensabba-hook.in
     packaging/initramfs/opensabba-hook @ONLY NEWLINE_STYLE UNIX)
   install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/packaging/initramfs/opensabba-hook"

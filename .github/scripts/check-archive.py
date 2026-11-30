@@ -17,6 +17,9 @@ with tempfile.TemporaryDirectory(prefix='opensabba-package-') as directory:
     docs = root / 'usr/share/doc/opensabba'
     for name in ['README.md', 'LICENSE', 'LICENSES/Unicode-3.0.txt', 'docs/usage.md']:
         assert (docs / name).is_file(), name
+    manual = root / 'usr/share/man/man1/opensabba.1.gz'
+    assert manual.is_file(), 'manual page'
+    subprocess.run(['gzip', '-t', str(manual)], check=True)
     for path in docs.rglob('*.md'):
         for target in re.findall(r'\]\(([^)]+)\)', path.read_text()):
             link = urlsplit(target)

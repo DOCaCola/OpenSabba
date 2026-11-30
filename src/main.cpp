@@ -72,7 +72,8 @@ int main(int argc, char** argv) {
                 << "  -v, --version; -h, --help" << std::endl
                 << "  Proxy: --proxy-address HOST --proxy-port N" << std::endl
                 << "         [--proxy-username USER --proxy-password PASSWORD]" << std::endl
-                << "  service start|run" << std::endl;
+                << "  service start|run|check" << std::endl
+                << "See opensabba(1) for details." << std::endl;
             return 0;
         }
         if (argc == 2 && command == "--version") {

@@ -12,7 +12,7 @@ sudo cmake --install build
 
 Reduce parallelism on memory-limited boards. CMake can generate a Debian package; see [usage](usage.md#debian-installation-and-upgrades) for its install, upgrade and removal behaviour. Driver compilation needs matching kernel headers; user-space cross compilation does not build a module.
 
-Install the separate [synosnap fork](https://github.com/Peppershade/abb-linux-agent) with its [read-ordering fix](snapshot-read-ordering.md). Validate the exact kernel/filesystem combination; healthy status alone cannot prove snapshot consistency.
+Install the separate [synosnap fork](https://github.com/DOCaCola/abb-linux-agent) as described in [usage](usage.md#1-install-the-snapshot-driver); its `master` branch contains the [read-ordering fix](snapshot-read-ordering.md) and the arm64 fix. Install `linux-headers-rpi-v8` (Pi 4) or `linux-headers-rpi-2712` (Pi 5) so DKMS rebuilds the module for kernel updates. Validate the exact kernel/filesystem combination; healthy status alone cannot prove snapshot consistency.
 
 Capture normally needs root in the host mount namespace. Allow space for COW growth and private work files. Each origin owns its COW; journals/raw caches use separate storage. Windows supports development and portable tests; machine capture needs Linux.
 

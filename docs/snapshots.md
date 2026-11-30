@@ -1,6 +1,6 @@
 # Snapshot driver boundary
 
-OpenSabba uses the separate [synosnap fork](https://github.com/Peppershade/abb-linux-agent). No driver source/module is included. Build/load it for the running kernel and use its [read-ordering fix](snapshot-read-ordering.md).
+OpenSabba uses the separate [synosnap fork](https://github.com/DOCaCola/abb-linux-agent). No driver source/module is included. Build/load it for the running kernel as described in [usage](usage.md#1-install-the-snapshot-driver); its `master` branch contains the [read-ordering fix](snapshot-read-ordering.md).
 
 Fixed-width ioctl layouts have compile-time ABI checks. Setup freezes/synchronizes the origin before installing tracking and resuming writes. Sources bind origin, COW path, driver minor, UUID and sequence, with COW device/inode ownership retained in private journals.
 
